@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PulseFit AI | Intelligent Health & Recommendation System</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="/static/css/styles.css">
+</head>
+<body>
+    <!-- Background elements for Glassmorphic Glow -->
+    <div class="glow-bg">
+        <div class="ball ball-1"></div>
+        <div class="ball ball-2"></div>
+        <div class="ball ball-3"></div>
+    </div>
+
+    <!-- Navigation Header -->
+    <header class="navbar glass">
+        <div class="logo">
+            <i data-lucide="activity" class="pulse-icon"></i>
+            <span>PulseFit <span class="accent-text">AI</span></span>
+        </div>
+        <div class="nav-actions" id="nav-actions">
+            <!-- Dynamic elements will be inserted by JS -->
+        </div>
+    </header>
+
+    <main class="main-container">
+        <!-- AUTH SECTION (Login/Register Card) -->
+        <section id="auth-section" class="auth-wrapper">
+            <div class="auth-card glass card-glow">
+                <div class="auth-tabs">
+                    <button class="auth-tab active" id="tab-login" onclick="switchAuthTab('login')">Sign In</button>
+                    <button class="auth-tab" id="tab-register" onclick="switchAuthTab('register')">Create Account</button>
+                </div>
+                
+                <!-- Login Form -->
+                <form id="login-form" class="auth-form" onsubmit="handleLogin(event)">
+                    <h2>Welcome Back</h2>
+                    <p class="subtitle">Access your personalized health tracker</p>
+                    <div class="input-group">
+                        <label for="login-username">Username</label>
+                        <div class="input-wrapper">
+                            <i data-lucide="user"></i>
+                            <input type="text" id="login-username" placeholder="Enter username" required>
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label for="login-password">Password</label>
+                        <div class="input-wrapper">
+                            <i data-lucide="lock"></i>
+                            <input type="password" id="login-password" placeholder="••••••••" required>
+                        </div>
+                    </div>
+                    <div id="login-error" class="error-msg hidden"></div>
+                    <button type="submit" class="btn btn-primary btn-block">Sign In</button>
+                </form>
+
+                <!-- Register Form -->
+                <form id="register-form" class="auth-form hidden" onsubmit="handleRegister(event)">
+                    <h2>Join PulseFit</h2>
+                    <p class="subtitle">Personalized fitness tailored by machine learning</p>
+                    <div class="input-group">
+                        <label for="reg-username">Username</label>
+                        <div class="input-wrapper">
+                            <i data-lucide="user"></i>
+                            <input type="text" id="reg-username" placeholder="Choose username" required>
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label for="reg-email">Email Address</label>
+                        <div class="input-wrapper">
+                            <i data-lucide="mail"></i>
+                            <input type="email" id="reg-email" placeholder="you@example.com" required>
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label for="reg-password">Password</label>
+                        <div class="input-wrapper">
+                            <i data-lucide="lock"></i>
+                            <input type="password" id="reg-password" placeholder="At least 6 characters" required>
+                        </div>
+                    </div>
+                    <div id="reg-error" class="error-msg hidden"></div>
+                    <button type="submit" class="btn btn-primary btn-block">Create Account</button>
+                </form>
+            </div>
+        </section>
+
+        <!-- DASHBOARD SECTION -->
+        <section id="dashboard-section" class="dashboard-wrapper hidden">
+            <!-- 1. Profile Creation/Setup view -->
+            <div id="profile-setup-card" class="glass card-glow hidden">
+                <div class="card-header">
+                    <h2><i data-lucide="sparkles" class="text-accent"></i> Set Up Your Health Profile</h2>
+                    <p>Our machine learning models use these stats to predict your optimal nutrition & exercise levels.</p>
+                </div>
+                <form id="profile-form" onsubmit="handleProfileSubmit(event)" class="profile-grid-form">
+                    <div class="input-row">
+                        <div class="input-group">
+                            <label for="prof-age">Age (Years)</label>
+                            <input type="number" id="prof-age" min="18" max="100" placeholder="e.g. 28" required>
+                        </div>
+                        <div class="input-group">
+                            <label for="prof-gender">Gender</label>
+                            <select id="prof-gender" required>
+                                <option value="" disabled selected>Select gender</option>
+                                <option value="0">Male</option>
+                                <option value="1">Female</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="input-row">
+                        <div class="input-group">
+                            <label for="prof-height">Height (cm)</label>
+                            <input type="number" id="prof-height" min="100" max="250" placeholder="e.g. 175" required>
+                        </div>
+                        <div class="input-group">
+                            <label for="prof-weight">Weight (kg)</label>
+                            <input type="number" id="prof-weight" min="30" max="250" placeholder="e.g. 70" required>
+                        </div>
+                    </div>
+
+                    <div class="input-row">
+                        <div class="input-group">
+                            <label for="prof-activity">Daily Activity Level</label>
+                            <select id="prof-activity" required>
+                                <option value="" disabled selected>Select activity</option>
+                                <option value="0">Sedentary (Little or no exercise)</option>
+                                <option value="1">Lightly Active (1-3 days/week exercise)</option>
+                                <option value="2">Moderately Active (3-5 days/week exercise)</option>
+                                <option value="3">Active (6-7 days/week exercise)</option>
+                                <option value="4">Very Active (Twice daily, hard training)</option>
+                            </select>
+                        </div>
+                        <div class="input-group">
+                            <label for="prof-goal">Primary Fitness Goal</label>
+                            <select id="prof-goal" required>
+                                <option value="" disabled selected>Select goal</option>
+                                <option value="0">Lose Weight (Caloric Deficit)</option>
+                                <option value="1">Gain Muscle (Caloric Surplus)</option>
+                                <option value="2">Maintain Fitness (Caloric Maintenance)</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div id="profile-error" class="error-msg hidden"></div>
+                    <button type="submit" class="btn btn-accent btn-large">Generate ML Recommendations</button>
+                </form>
+            </div>
+
+            <!-- 2. Active Dashboard Contents -->
+            <div id="active-dashboard" class="hidden">
+                <!-- User Profile Summary Banner -->
+                <div class="profile-banner glass card-glow">
+                    <div class="profile-meta">
+                        <div class="avatar">
+                            <i data-lucide="user" class="avatar-icon"></i>
+                        </div>
+                        <div class="user-info">
+                            <h2 id="banner-username">Welcome Back!</h2>
+                            <p class="goal-tag" id="banner-goal-display">Fitness Enthusiast</p>
+                        </div>
+                    </div>
+                    <div class="stats-row">
+                        <div class="banner-stat">
+                            <span class="stat-label">BMI Analysis</span>
+                            <span class="stat-value" id="banner-bmi-value">--</span>
+                            <span class="badge" id="banner-bmi-badge">--</span>
+                        </div>
+                        <div class="banner-stat">
+                            <span class="stat-label">Height & Weight</span>
+                            <span class="stat-value" id="banner-hw-value">--</span>
+                        </div>
+                        <div class="banner-stat score-container">
+                            <span class="stat-label">Fitness Score</span>
+                            <div class="score-radial">
+                                <span class="score-number" id="banner-score-value">--</span>
+                                <span class="score-percent">%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Main Layout Grid -->
+                <div class="dashboard-grid">
+                    <!-- LEFT COLUMN: RECOMMENDATIONS -->
+                    <div class="dashboard-column">
+                        <!-- Nutrition Panel -->
+                        <div class="glass card-glow rec-card">
+                            <div class="card-header">
+                                <h3><i data-lucide="apple" class="icon-diet"></i> ML Nutrition Targets</h3>
+                                <p>Personalized daily macronutrient recommendation</p>
+                            </div>
+                            <div class="nutrition-content">
+                                <div class="calories-gauge">
+                                    <div class="cal-circle">
+                                        <h4 id="rec-calories">----</h4>
+                                        <span>kcal / day</span>
+                                    </div>
+                                </div>
+                                <div class="macros-breakdown">
+                                    <div class="macro-bar-item">
+                                        <div class="macro-label">
+                                            <span>Protein</span>
+                                            <span class="macro-target" id="rec-protein">--g</span>
+                                        </div>
+                                        <div class="progress-bar-container">
+                                            <div class="progress-bar protein-fill" style="width: 0%" id="pct-protein-bar"></div>
+                                        </div>
+                                        <span class="macro-percentage" id="pct-protein">--%</span>
+                                    </div>
+                                    <div class="macro-bar-item">
+                                        <div class="macro-label">
+                                            <span>Carbohydrates</span>
+                                            <span class="macro-target" id="rec-carbs">--g</span>
+                                        </div>
+                                        <div class="progress-bar-container">
+                                            <div class="progress-bar carbs-fill" style="width: 0%" id="pct-carbs-bar"></div>
+                                        </div>
+                                        <span class="macro-percentage" id="pct-carbs">--%</span>
+                                    </div>
+                                    <div class="macro-bar-item">
+                                        <div class="macro-label">
+                                            <span>Fats</span>
+                                            <span class="macro-target" id="rec-fat">--g</span>
+                                        </div>
+                                        <div class="progress-bar-container">
+                                            <div class="progress-bar fat-fill" style="width: 0%" id="pct-fat-bar"></div>
+                                        </div>
+                                        <span class="macro-percentage" id="pct-fat">--%</span>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Meal suggestions -->
+                            <div class="meals-list">
+                                <h4>Suggested Daily Meals</h4>
+                                <div class="meal-item">
+                                    <span class="meal-tag breakfast-tag">Breakfast</span>
+                                    <p id="meal-breakfast">Loading meal...</p>
+                                </div>
+                                <div class="meal-item">
+                                    <span class="meal-tag lunch-tag">Lunch</span>
+                                    <p id="meal-lunch">Loading meal...</p>
+                                </div>
+                                <div class="meal-item">
+                                    <span class="meal-tag snack-tag">Snack</span>
+                                    <p id="meal-snack">Loading meal...</p>
+                                </div>
+                                <div class="meal-item">
+                                    <span class="meal-tag dinner-tag">Dinner</span>
+                                    <p id="meal-dinner">Loading meal...</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Workout Panel -->
+                        <div class="glass card-glow rec-card">
+                            <div class="card-header">
+                                <h3><i data-lucide="dumbbell" class="icon-workout"></i> ML Workout Routine</h3>
+                                <p>Optimal program intensity and weekly split</p>
+                            </div>
+                            <div class="workout-meta-display">
+                                <div class="workout-stat-box">
+                                    <span class="box-label">Intensity</span>
+                                    <span class="box-value accent-text" id="rec-intensity">--</span>
+                                </div>
+                                <div class="workout-stat-box">
+                                    <span class="box-label">Frequency</span>
+                                    <span class="box-value accent-text" id="rec-frequency">-- Days / Wk</span>
+                                </div>
+                            </div>
+
+                            <div class="workout-schedule">
+                                <h4>Weekly Training Schedule</h4>
+                                <div id="workout-days-list" class="workout-days-container">
+                                    <!-- Dynamic workout days list -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- RIGHT COLUMN: LOGGER & ANALYTICS -->
+                    <div class="dashboard-column">
+                        <!-- Logging Card -->
+                        <div class="glass card-glow log-card">
+                            <div class="card-header">
+                                <h3><i data-lucide="pen-tool" class="icon-log"></i> Log Today's Stats</h3>
+                                <p>Record metrics to track adherence & train recommendation models</p>
+                            </div>
+                            <form id="log-form" onsubmit="handleLogSubmit(event)" class="logging-form">
+                                <div class="log-grid">
+                                    <div class="input-group">
+                                        <label for="log-weight">Weight (kg)</label>
+                                        <input type="number" step="0.1" id="log-weight" placeholder="e.g. 70.4">
+                                    </div>
+                                    <div class="input-group">
+                                        <label for="log-calories">Calories Eaten (kcal)</label>
+                                        <input type="number" id="log-calories" placeholder="e.g. 2100">
+                                    </div>
+                                </div>
+                                <div class="log-grid">
+                                    <div class="input-group">
+                                        <label for="log-water">Water Drunk (ml)</label>
+                                        <input type="number" id="log-water" step="250" placeholder="e.g. 2000">
+                                    </div>
+                                    <div class="input-group checkbox-group">
+                                        <label class="checkbox-container">
+                                            <input type="checkbox" id="log-workout">
+                                            <span class="checkmark"></span>
+                                            Completed Daily Workout
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="input-group">
+                                    <label for="log-notes">Daily Notes</label>
+                                    <textarea id="log-notes" rows="2" placeholder="How did you feel? Energy levels, sleep etc."></textarea>
+                                </div>
+                                <div id="log-success" class="success-msg hidden"></div>
+                                <div id="log-error" class="error-msg hidden"></div>
+                                <button type="submit" class="btn btn-accent btn-block">Save Daily Log</button>
+                            </form>
+                        </div>
+
+                        <!-- Analytics Card -->
+                        <div class="glass card-glow analytics-card">
+                            <div class="card-header">
+                                <h3><i data-lucide="line-chart" class="icon-charts"></i> Adherence & Progress</h3>
+                                <p>Visualizing last 7 entries compared to targets</p>
+                            </div>
+                            
+                            <div class="chart-container">
+                                <canvas id="weightChart"></canvas>
+                            </div>
+                            
+                            <div class="chart-container">
+                                <canvas id="caloriesChart"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- ML Actions & Workspace Settings -->
+                        <div class="glass card-glow config-card">
+                            <div class="card-header">
+                                <h3><i data-lucide="cpu" class="icon-ml"></i> Machine Learning Engine</h3>
+                                <p>Control core algorithm properties or update profile details</p>
+                            </div>
+                            <div class="ml-actions">
+                                <button class="btn btn-outline" onclick="openProfileEdit()">
+                                    <i data-lucide="settings"></i> Update Health Profile
+                                </button>
+                                <button class="btn btn-outline btn-ml-retrain" onclick="triggerMLTraining()">
+                                    <i data-lucide="refresh-cw"></i> Re-Train ML Models
+                                </button>
+                            </div>
+                            <div id="ml-status-msg" class="ml-status-msg hidden"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <p>&copy; 2026 PulseFit AI. Powered by Scikit-Learn Random Forest Regressor & Classifier.</p>
+    </footer>
+
+    <!-- Custom JS -->
+    <script src="/static/js/app.js"></script>
+</body>
+</html>
